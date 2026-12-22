@@ -286,81 +286,9 @@ async def delete_tryon_session(session_id: str, email: str) -> bool:
     })
     return result.deleted_count > 0
 
-# Outfit Advisor operations
-async def create_outfit_advice(email: str, request_data: dict, result_data: dict) -> Optional[Dict[str, Any]]:
-    """Store an outfit advisor request + result for a user"""
-    db = get_database()
-    record = {
-        "email": email,
-        # request inputs
-        "description": request_data.get("description"),
-        "outfit_name": request_data.get("outfit_name"),
-        "outfit_type": request_data.get("outfit_type"),
-        "outfit_size": request_data.get("outfit_size"),
-        "outfit_season": request_data.get("outfit_season"),
-        "outfit_style": request_data.get("outfit_style"),
-        "image_url": request_data.get("image_url"),
-        # results
-        "suitability_score": result_data.get("suitability_score"),
-        "recommendation": result_data.get("recommendation"),
-        "explanation": result_data.get("explanation"),
-        "improvement_suggestions": result_data.get("improvement_suggestions"),
-        "better_outfit_idea": result_data.get("better_outfit_idea"),
-        "created_at": datetime.utcnow(),
-        "updated_at": datetime.utcnow(),
-    }
-    try:
-        res = await db.outfit_advisors.insert_one(record)
-        record["id"] = str(res.inserted_id)
-        print(f"[db] created outfit_advice id={record['id']} for email={email}")
-        return record
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        print(f"[db] failed to create outfit_advice for email={email}: {e}")
-        raise
-
-async def get_outfit_advice_by_id(record_id: str, email: str) -> Optional[Dict[str, Any]]:
-    db = get_database()
-    try:
-        doc = await db.outfit_advisors.find_one({"_id": ObjectId(record_id), "email": email})
-        if doc:
-            doc = convert_mongo_document(doc, for_response=True)
-            return doc
-    except Exception:
-        pass
-    return None
-
-async def get_user_outfit_advice(email: str, skip: int = 0, limit: int = 100) -> List[Dict[str, Any]]:
-    db = get_database()
-    try:
-        cursor = db.outfit_advisors.find({"email": email}).skip(skip).limit(limit).sort("created_at", -1)
-        items = []
-        async for doc in cursor:
-            doc = convert_mongo_document(doc, for_response=True)
-            items.append(doc)
-        return items
-    except Exception:
-        import traceback
-        traceback.print_exc()
-        raise
-
-async def delete_outfit_advice(record_id: str, email: str) -> bool:
-    db = get_database()
-    try:
-        res = await db.outfit_advisors.delete_one({"_id": ObjectId(record_id), "email": email})
-        return res.deleted_count > 0
-    except Exception:
-        return False
-
-
 # Favorites Operations
 async def create_favorite(email: str, fav_type: str, item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Create a favorite record for a user.  When the type is "stylefeed" we also
-    insert a corresponding document into the dedicated `style_feed` collection so
-    that the style‑feed page can query a slim collection instead of scanning all
-    favorites.
-    """
+    """Create a favorite record for a user."""
     db = get_database()
     # sanitize item: remove any free-text fields (e.g. 'text') before storing
     safe_item = dict(item) if isinstance(item, dict) else item
@@ -376,16 +304,6 @@ async def create_favorite(email: str, fav_type: str, item: Dict[str, Any]) -> Op
     }
     res = await db.favorites.insert_one(record)
     record["id"] = str(res.inserted_id)
-
-    # propagate to style_feed if appropriate
-    if fav_type == "stylefeed":
-        try:
-            await create_style_feed_entry(email, record["id"], item)
-        except Exception:
-            # sync failure should not crash the entire request, but log for
-            # later inspection
-            import traceback
-            traceback.print_exc()
     return record
 
 async def get_user_favorites(email: str, fav_type: Optional[str] = None) -> List[Dict[str, Any]]:
@@ -403,54 +321,13 @@ async def get_user_favorites(email: str, fav_type: Optional[str] = None) -> List
     return items
 
 async def delete_favorite(fav_id: str, email: str) -> bool:
-    """Delete a favorite by id for a given user.  We also remove any associated
-    entry from the style_feed collection so the two stay in sync.
-    """
+    """Delete a favorite by id for a given user."""
     db = get_database()
     try:
         res = await db.favorites.delete_one({"_id": ObjectId(fav_id), "email": email})
-        if res.deleted_count > 0:
-            # attempt to clean up style feed record; ignore failure as it's not
-            # critical for the user-facing operation
-            try:
-                await db.style_feed.delete_one({"favorite_id": fav_id, "email": email})
-            except Exception:
-                pass
-            return True
-        return False
+        return res.deleted_count > 0
     except Exception:
         return False
-
-# Style Feed Operations
-async def create_style_feed_entry(email: str, fav_id: str, card: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Persist a style‑feed card; references the favorite document that created it.
-
-    This collection is intentionally narrow – it only contains the cards that the
-    user actually favourited – which makes the style feed query fast.  The
-    `card` argument should mirror the `item` payload stored in the favorites
-    record.
-    """
-    db = get_database()
-    record = {
-        "email": email,
-        "favorite_id": fav_id,
-        "card": card,
-        "created_at": datetime.utcnow(),
-    }
-    res = await db.style_feed.insert_one(record)
-    record["id"] = str(res.inserted_id)
-    return record
-
-
-async def get_user_style_feed(email: str) -> List[Dict[str, Any]]:
-    """Return style‑feed entries for a user, sorted newest first."""
-    db = get_database()
-    items = []
-    cursor = db.style_feed.find({"email": email}).sort("created_at", -1)
-    async for doc in cursor:
-        doc = convert_mongo_document(doc, for_response=True)
-        items.append(doc)
-    return items
 
 # Statistics Operations
 async def get_user_statistics(email: str) -> Dict[str, Any]:

@@ -194,7 +194,6 @@ class VirtualTryOnItemCreate(BaseModel):
 class FavoriteType(str, Enum):
     WARDROBE = "wardrobe"
     TRYON = "tryon"
-    STYLEFEED = "stylefeed"
 
 class FavoriteCreate(BaseModel):
     type: FavoriteType
@@ -214,24 +213,6 @@ class FavoriteResponse(BaseModel):
     item: Dict[str, Any]
     created_at: datetime
     updated_at: datetime
-
-
-# Style feed models – the frontend will pull these when rendering the
-# dedicated style feed page.  We keep the payload small (card) plus a
-# reference to the originating favorite so that the UI can still perform
-# unfavourite operations without an extra lookup.
-class StyleFeedItemInDB(BaseModel):
-    id: Optional[str] = Field(None, alias="_id")
-    email: EmailStr
-    favorite_id: str
-    item: Dict[str, Any]
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-
-class StyleFeedResponse(BaseModel):
-    id: str
-    favorite_id: str
-    card: Dict[str, Any]
-    created_at: datetime
 
 class VirtualTryOnItemUpdate(BaseModel):
     person_image_url: Optional[str] = None
@@ -266,68 +247,6 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     email: Optional[str] = None
-
-# Outfit Advisor request / response models
-class OutfitAdvisorRequest(BaseModel):
-    description: Optional[str] = None
-    outfit_name: Optional[str] = None
-    outfit_type: Optional[str] = None
-    outfit_size: Optional[str] = None
-    outfit_season: Optional[str] = None
-    outfit_style: Optional[str] = None
-    image_url: Optional[str] = None
-
-class OutfitAdvisorResponse(BaseModel):
-    suitability_score: Optional[int] = None
-    recommendation: Optional[str] = None
-    explanation: Optional[str] = None
-    improvement_suggestions: Optional[str] = None
-    better_outfit_idea: Optional[str] = None
-
-# DB storage models for outfit advisor results
-class OutfitAdvisorCreate(OutfitAdvisorRequest):
-    pass
-
-class OutfitAdvisorInDB(BaseModel):
-    id: Optional[str] = Field(None, alias="_id")
-    email: EmailStr
-
-    # request inputs
-    description: Optional[str] = None
-    outfit_name: Optional[str] = None
-    outfit_type: Optional[str] = None
-    outfit_size: Optional[str] = None
-    outfit_season: Optional[str] = None
-    outfit_style: Optional[str] = None
-    image_url: Optional[str] = None
-
-    # results
-    suitability_score: Optional[int] = None
-    recommendation: Optional[str] = None
-    explanation: Optional[str] = None
-    improvement_suggestions: Optional[str] = None
-    better_outfit_idea: Optional[str] = None
-
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
-
-class OutfitAdvisorDBResponse(BaseModel):
-    id: str
-    email: EmailStr
-    description: Optional[str]
-    outfit_name: Optional[str]
-    outfit_type: Optional[str]
-    outfit_size: Optional[str]
-    outfit_season: Optional[str]
-    outfit_style: Optional[str]
-    image_url: Optional[str]
-    suitability_score: Optional[int]
-    recommendation: Optional[str]
-    explanation: Optional[str]
-    improvement_suggestions: Optional[str]
-    better_outfit_idea: Optional[str]
-    created_at: datetime
-    updated_at: datetime
 
 # Response Models
 class SuccessResponse(BaseModel):

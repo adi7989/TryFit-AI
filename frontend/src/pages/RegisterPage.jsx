@@ -52,7 +52,7 @@ const RegisterPage = ({ isDarkMode }) => {
                 lineHeight: 1.1
               }}
             >
-              <span style={{ color: "#0ea5e9", borderBottom: "4px solid #0ea5e9", paddingBottom: 4 }}>Join Smart Virtual Wardrobe</span>
+              <span style={{ color: "#0ea5e9", borderBottom: "4px solid #0ea5e9", paddingBottom: 4 }}>Join try fit AI virtual dressing assistant</span>
             </Title>
             <Text
               style={{
@@ -195,7 +195,7 @@ const RegisterPage = ({ isDarkMode }) => {
                 letterSpacing: 0.5
               }}
             >
-              <span style={{ borderBottom: `3px solid #0ea5e9`, paddingBottom: 4 }}>Why use Smart Virtual Wardrobe?</span>
+              <span style={{ borderBottom: `3px solid #0ea5e9`, paddingBottom: 4 }}>Why use try fit AI virtual dressing assistant?</span>
             </Title>
             <Row gutter={[32, 32]} justify="center">
               <Col xs={24} sm={12} md={8} lg={6}>

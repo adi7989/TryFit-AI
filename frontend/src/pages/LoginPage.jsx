@@ -63,7 +63,7 @@ const LoginPage = ({ isDarkMode }) => {
                 fontWeight: 500
               }}
             >
-              Sign in to your Smart Virtual Wardrobe account
+              Sign in to your try fit AI virtual dressing assistant account
             </Text>
           </div>
 
@@ -166,7 +166,7 @@ const LoginPage = ({ isDarkMode }) => {
                 letterSpacing: 0.5
               }}
             >
-              <span style={{ borderBottom: `3px solid #0ea5e9`, paddingBottom: 4 }}>Why use Smart Virtual Wardrobe?</span>
+              <span style={{ borderBottom: `3px solid #0ea5e9`, paddingBottom: 4 }}>Why use try fit AI virtual dressing assistant?</span>
             </Title>
             <Row gutter={[32, 32]} justify="center">
               <Col xs={24} sm={12} md={8} lg={6}>

@@ -1,10 +1,20 @@
-from fastapi import FastAPI
+import os
+import sys
+import traceback
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
-from routers import tryon, wardrobe, auth, apparel, favorites, style_feed, avatar, model3d
+from routers import tryon, wardrobe, auth, favorites
 from database import connect_to_mongo, close_mongo_connection
 import cloudinary_config
+
+try:
+    sys.stdout.reconfigure(line_buffering=True, encoding="utf-8")
+    sys.stderr.reconfigure(line_buffering=True, encoding="utf-8")
+except Exception:
+    pass
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -15,7 +25,7 @@ async def lifespan(app: FastAPI):
     await close_mongo_connection()
 
 app = FastAPI(
-    title="Smart Virtual Wardrobe API",
+    title="try fit AI virtual dressing assistant API",
     description="AI-powered virtual try-on application with MongoDB integration",
     version="1.0.0",
     lifespan=lifespan
@@ -30,30 +40,35 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    try:
+        response = await call_next(request)
+        if response.status_code >= 400:
+            print(f"[{response.status_code}] {request.method} {request.url.path}")
+        return response
+    except Exception as exc:
+        print(f"[500 ERROR] {request.method} {request.url.path}: {exc}")
+        traceback.print_exc()
+        return JSONResponse(
+            status_code=500,
+            content={"detail": f"Server error: {str(exc)}"}
+        )
+
 # Include routers
 app.include_router(tryon.router, prefix="/api")
 app.include_router(wardrobe.router, prefix="/api")
 app.include_router(favorites.router, prefix="/api")
-app.include_router(style_feed.router, prefix="/api")
 app.include_router(auth.router)
-app.include_router(apparel.router, prefix="/api")
-# Outfit advisor (LLM-backed)
-from routers import outfit_advisor
-app.include_router(outfit_advisor.router, prefix="/api")
 
-# 3D/video model generation endpoints (non-/api prefix)
-app.include_router(model3d.router)
-
-# serve generated 3D assets (mp4 + glb) under /avatars_3D
-app.mount("/avatars_3D", StaticFiles(directory="avatars_3D"), name="avatars_3D")
-
-# Avatar and related routers (image generation moved into style_feed router)
-app.include_router(avatar.router, prefix="/api")
+# Serve local fallback uploads under /uploads
+os.makedirs("uploads", exist_ok=True)
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 @app.get("/")
 async def root():
     return {
-        "message": "Smart Virtual Wardrobe API",
+        "message": "try fit AI virtual dressing assistant API",
         "version": "1.0.0",
         "status": "running"
     }

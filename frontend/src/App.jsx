@@ -13,12 +13,8 @@ import FavoritesPage from "./pages/FavoritesPage";
 import HistoryPage from "./pages/HistoryPage";
 import ProfilePage from "./pages/ProfilePage";
 import HelpPage from "./pages/HelpPage";
-import OutfitAdvisorPage from "./pages/OutfitAdvisorPage";
-import StyleFeedPage from "./pages/StyleFeed";
-import AvatarGeneratorPage from "./pages/AvatarGeneratorPage";
 import { MenuOutlined, CloseOutlined } from "@ant-design/icons";
 import { Drawer, Button, Divider } from "antd";
-import Footer from "./components/Footer";
 import ClothHangerIcon from "./assets/ClothHangerIcon";
 import { ToastContainer } from 'react-toastify';
 
@@ -50,8 +46,6 @@ function AppNav({ isDarkMode, setIsDarkMode }) {
     { to: "/wardrobe", label: "My Wardrobe" },
     { to: "/favorites", label: "Favorites" },
     { to: "/history", label: "Tryon-History" },
-    { to: "/avatar", label: "Avatar Generator" },
-    { to: "/style-feed", label: "Style Feed" },
   ];
   const navLinksAccount = [
     { to: "/profile", label: "Profile" },
@@ -62,10 +56,8 @@ function AppNav({ isDarkMode, setIsDarkMode }) {
   const navIcons = {
     "/": "🏠",
     "/tryon": "👗",
-    "/style-feed": "🧥",
     "/wardrobe": "👕",
     "/favorites": "❤️",
-    "/avatar": "🤖",
     "/history": "📅",
     "/profile": "👤",
     "/help": "❓",
@@ -94,7 +86,7 @@ function AppNav({ isDarkMode, setIsDarkMode }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <ClothHangerIcon size={38} color={activeColor} style={{ marginRight: 4, marginBottom: 2 }} />
             <Title level={3} style={{ margin: 0, color: textColor, letterSpacing: 1, cursor: 'pointer' }}>
-              Smart Virtual Wardrobe
+              try fit AI virtual dressing assistant
             </Title>
           </div>
         </Link>
@@ -169,7 +161,7 @@ function AppNav({ isDarkMode, setIsDarkMode }) {
           {/* <BulbFilled style={{ color: activeColor, fontSize: 28, marginRight: 8 }} /> */}
           <ClothHangerIcon size={38} color={activeColor} style={{ marginRight: 4, marginBottom: 2 }} />
           <Title level={4} style={{ margin: 0, color: textColor, letterSpacing: 1 }}>
-            Smart Virtual Wardrobe
+            try fit AI virtual dressing assistant
           </Title>
         </div>
         <nav style={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 120px)' }}>
@@ -322,36 +314,14 @@ function App() {
                   }
                 />
 
-                <Route
-                  path="/avatar"
-                  element={
-                    <PrivateRoute>
-                      <AvatarGeneratorPage isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
-                    </PrivateRoute>
-                  }
-                />
 
-                <Route
-                  path="/style-feed"
-                  element={
-                    <PrivateRoute>
-                      <StyleFeedPage isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
-                    </PrivateRoute>
-                  }
-                />
+
+
                 <Route
                   path="/wardrobe"
                   element={
                     <PrivateRoute>
                       <WardrobePage isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/outfit-advisor"
-                  element={
-                    <PrivateRoute>
-                      <OutfitAdvisorPage isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
                     </PrivateRoute>
                   }
                 />
@@ -394,7 +364,6 @@ function App() {
               {/* Place ToastContainer here for global notifications */}
               <ToastContainer position="top-right" autoClose={2500} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover theme={isDarkMode ? 'dark' : 'light'} />
             </div>
-            <Footer isDarkMode={isDarkMode} />
           </div>
         </BrowserRouter>
     </ConfigProvider>

@@ -4,6 +4,7 @@ from typing import List, Optional
 from utils.base64_helpers import array_buffer_to_base64
 from dotenv import load_dotenv
 import os
+import random
 import cloudinary.uploader
 from gradio_client import Client, handle_file
 from gradio_client.exceptions import AppError
@@ -25,9 +26,15 @@ load_dotenv()
 
 router = APIRouter()
 
-GRADIO_TRYON_URL = os.getenv("GRADIO_TRYON_URL", "https://ai-modelscope-kolors-virtual-try-on.ms.fun/")
+GRADIO_TRYON_URL = os.getenv("GRADIO_TRYON_URL", "yisol/IDM-VTON")
 # initialize a Gradio client with a generous timeout for uploads
-client = Client(GRADIO_TRYON_URL, httpx_kwargs={"timeout": httpx.Timeout(100)})
+client = None
+
+def get_gradio_client():
+    global client
+    if client is None:
+        client = Client(GRADIO_TRYON_URL, httpx_kwargs={"timeout": httpx.Timeout(120)})
+    return client
 
 @router.post("/try-on")
 async def try_on(
@@ -90,16 +97,39 @@ async def try_on(
             cloth_tmp.flush()
 
             try:
-                raw_result = client.predict(
-                    person_img=handle_file(person_tmp.name),
-                    garment_img=handle_file(cloth_tmp.name),
-                    seed=seed,
-                    randomize_seed=randomize_seed,
-                    api_name="/tryon",
-                )
-            except AppError as ae:
-                # propagate sensible error to frontend
-                raise HTTPException(status_code=503, detail=f"External try-on service busy: {ae}")
+                gradio_client = get_gradio_client()
+                effective_seed = random.randint(1, 100000) if randomize_seed else (seed or 42)
+                if "idm-vton" in GRADIO_TRYON_URL.lower():
+                    garment_desc = instructions.strip() if instructions and instructions.strip() != "None" else "A stylish garment"
+                    raw_result = gradio_client.predict(
+                        dict={
+                            "background": handle_file(person_tmp.name),
+                            "layers": [],
+                            "composite": None,
+                        },
+                        garm_img=handle_file(cloth_tmp.name),
+                        garment_des=garment_desc,
+                        is_checked=True,
+                        is_checked_crop=False,
+                        denoise_steps=30,
+                        seed=effective_seed,
+                        api_name="/tryon",
+                    )
+                else:
+                    raw_result = gradio_client.predict(
+                        person_img=handle_file(person_tmp.name),
+                        garment_img=handle_file(cloth_tmp.name),
+                        seed=seed,
+                        randomize_seed=randomize_seed,
+                        api_name="/tryon",
+                    )
+            except HTTPException:
+                raise
+            except Exception as ae:
+                global client
+                client = None
+                print(f"External try-on service error: {ae}")
+                raise HTTPException(status_code=503, detail=f"Virtual try-on AI service is currently unavailable: {ae}")
 
             if isinstance(raw_result, tuple):
                 result = {"output": raw_result[0], "_tuple": raw_result}
@@ -204,10 +234,12 @@ async def try_on(
             "session_id": tryon_session.id
         })
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error in /api/try-on endpoint: {e}")
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+        raise HTTPException(status_code=500, detail=f"Try-on error: {str(e)}")
 
 @router.post("/try-on/sessions", response_model=TryOnSessionResponse)
 async def create_tryon_session_endpoint(

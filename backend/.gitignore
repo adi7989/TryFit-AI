@@ -23,3 +23,5 @@ node_modules
 dist
 dist-ssr
 *.local
+mongodb_data/
+

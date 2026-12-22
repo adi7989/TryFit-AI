@@ -1,6 +1,6 @@
-# Smart Virtual Wardrobe - Frontend
+# TryFit AI - Virtual Dressing - Frontend
 
-This is the frontend application for the Smart Virtual Wardrobe project, built with React, Vite, and Ant Design. It provides a responsive user interface for managing your virtual wardrobe, performing AI-powered virtual try-ons, browsing outfit recommendations, and generating 3D avatars.
+This is the frontend application for the TryFit AI - Virtual Dressing project, built with React, Vite, and Ant Design. It provides a responsive user interface for managing your virtual wardrobe and performing AI-powered virtual try-ons.
 
 🔗 **Related Documentation**: [Main Project README](../README.md) | [Backend README](../backend/README.md)
 
@@ -12,9 +12,6 @@ This is the frontend application for the Smart Virtual Wardrobe project, built w
 - User authentication (register/login) and profile management with photo upload
 - Wardrobe management: add, classify, update, and delete clothing items
 - Virtual try-on interface with image upload and AI integration (Gradio Space)
-- LLM-powered Outfit Advisor: upload a clothing image and receive AI style suggestions
-- Style Feed: browse and save AI-generated style cards (Pollinations)
-- Avatar Generator: generate a 3D model/video from a clothing image (MP4 preview + interactive GLB viewer powered by Three.js)
 - Favorites management and try-on history
 - Dark/light mode toggle for comfortable viewing
 - Mobile-friendly, sticky navigation with drawer menu
@@ -31,7 +28,6 @@ This is the frontend application for the Smart Virtual Wardrobe project, built w
 - React Context API (authentication state)
 - Axios for API calls
 - React Toastify for notifications
-- Three.js for interactive GLB 3D model viewing
 
 ---
 
@@ -86,8 +82,6 @@ frontend/
 │   ├── context/
 │   │   └── AuthContext.jsx        # JWT authentication context provider
 │   ├── components/
-│   │   ├── Footer.jsx             # Footer component
-│   │   ├── GLBViewer.jsx          # Interactive 3D GLB viewer (Three.js)
 │   │   ├── ImageUpload.jsx        # Reusable image upload component
 │   │   └── Logout.jsx             # Logout button component
 │   ├── pages/
@@ -97,9 +91,6 @@ frontend/
 │   │   ├── FavoritesPage.jsx      # Saved favorites page
 │   │   ├── HistoryPage.jsx        # Try-on history page
 │   │   ├── ProfilePage.jsx        # User profile & photo upload
-│   │   ├── OutfitAdvisorPage.jsx  # LLM outfit advice page
-│   │   ├── StyleFeed.jsx          # AI-generated style feed page
-│   │   ├── AvatarGeneratorPage.jsx# 3D avatar/model generator page
 │   │   ├── HelpPage.jsx           # Help & FAQ page
 │   │   ├── LoginPage.jsx          # Login page
 │   │   └── RegisterPage.jsx       # Registration page

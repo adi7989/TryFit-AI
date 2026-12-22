@@ -81,41 +81,6 @@ export const authService = {
   },
 };
 
-// Avatar Services
-export const avatarService = {
-  generateAvatar: async (prompt, file) => {
-    const formData = new FormData();
-    formData.append('prompt', prompt);
-    if (file) {
-      formData.append('file', file);
-    }
-    const response = await api.post('/api/avatar', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return response.data;
-  },
-};
-
-// 3D/Video Generation Services
-export const threeDService = {
-  // full pipeline: video + glb
-  generate: async (file, includeGlb = true) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    const query = includeGlb ? '' : '?include_glb=false';
-    const response = await api.post(`/generate-3d${query}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return response.data;
-  },
-
-  // convenience for video-only call
-  generateVideo: async (file) => {
-    return threeDService.generate(file, false);
-  },
-
-};
-
 // Wardrobe Services
 export const wardrobeService = {
   // Classify uploaded image
@@ -176,41 +141,6 @@ export const wardrobeService = {
   },
 };
 
-// Outfit Advisor / LLM integration
-export const advisorService = {
-  // Analyze outfit by sending structured description and optional image
-  analyzeOutfit: async (payload) => {
-    // payload: { description, outfit_name, outfit_type, outfit_size, outfit_season, outfit_style, image_url }
-    const response = await api.post('/api/outfit-advisor/analyze', payload);
-    return response.data;
-  },
-
-  // List saved analyses
-  listResults: async (skip = 0, limit = 50) => {
-    const response = await api.get('/api/outfit-advisor', { params: { skip, limit } });
-    return response.data;
-  },
-
-  // Get single saved analysis
-  getResult: async (id) => {
-    const response = await api.get(`/api/outfit-advisor/${id}`);
-    return response.data;
-  },
-
-  // Delete a saved analysis
-  deleteResult: async (id) => {
-    const response = await api.delete(`/api/outfit-advisor/${id}`);
-    return response.data;
-  },
-
-  // Upload an outfit image specifically for Outfit Advisor
-  uploadImage: async (file) => {
-    const form = new FormData();
-    form.append('file', file);
-    const response = await api.post('/api/outfit-advisor/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } });
-    return response.data;
-  },
-};
 // Try-On Services
 export const tryOnService = {
   // Perform virtual try-on
@@ -270,17 +200,6 @@ export const favoritesService = {
   },
   delete: async (favId) => {
     const response = await api.delete(`/api/favorites/${favId}`);
-    return response.data;
-  },
-};
-
-// A narrower service for the standalone style-feed collection.
-// The backend keeps this collection in sync with the favorites table when
-// `type` is "stylefeed" so the front end can hit a slim endpoint when
-// rendering the style feed page.
-export const styleFeedService = {
-  list: async () => {
-    const response = await api.get('/api/stylefeed');
     return response.data;
   },
 };

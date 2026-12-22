@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Layout, Button, Card, Row, Col, Typography, Space, Input, Form, Select, Empty, Modal, Spin } from "antd";
 import { UploadOutlined, PlusOutlined, CloseCircleOutlined, HeartOutlined, HeartFilled, ReloadOutlined } from "@ant-design/icons";
 import ImageUpload from "../components/ImageUpload";
-import { Link } from 'react-router-dom';
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { wardrobeService, apiUtils, favoritesService } from "../services/api";
@@ -470,40 +469,6 @@ const WardrobePage = ({ isDarkMode }) => {
               >
                 Refresh
               </Button>
-              <Link to="/style-feed">
-                <Button
-                  type="default"
-                  style={{
-                    marginLeft: 8,
-                    borderRadius: 999,
-                    fontWeight: 700,
-                    fontSize: '0.95rem',
-                    padding: '0.6rem 1.4rem',
-                    border: isDarkMode ? '1px solid #38bdf8' : '1px solid #0ea5e9',
-                    color: isDarkMode ? '#38bdf8' : '#0ea5e9',
-                    background: 'transparent',
-                  }}
-                >
-                  Style Feed
-                </Button>
-              </Link>
-              <Link to="/outfit-advisor">
-                <Button
-                  type="default"
-                  style={{
-                    marginLeft: 8,
-                    borderRadius: 999,
-                    fontWeight: 700,
-                    fontSize: '0.95rem',
-                    padding: '0.6rem 1.4rem',
-                    border: isDarkMode ? '1px solid #38bdf8' : '1px solid #0ea5e9',
-                    color: isDarkMode ? '#38bdf8' : '#0ea5e9',
-                    background: 'transparent',
-                  }}
-                >
-                  Outfit Advisor
-                </Button>
-              </Link>
             </div>
             <Modal
               open={modalOpen}

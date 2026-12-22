@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # MongoDB Configuration
-MONGODB_URL = os.getenv("MONGODB_URL")
+MONGODB_URL = os.getenv("MONGODB_URL") or "mongodb://127.0.0.1:27017"
 DATABASE_NAME = "virtual_wardrobe"
 
 # Async client for FastAPI
@@ -23,11 +23,11 @@ async def connect_to_mongo():
         
         # Test the connection
         await async_client.admin.command('ping')
-        print("✅ Successfully connected to MongoDB")
+        print("[OK] Successfully connected to MongoDB")
         
         return async_client
     except Exception as e:
-        print(f"❌ Failed to connect to MongoDB: {e}")
+        print(f"[ERROR] Failed to connect to MongoDB: {e}")
         raise e
 
 async def close_mongo_connection():
@@ -37,7 +37,7 @@ async def close_mongo_connection():
         async_client.close()
     if sync_client:
         sync_client.close()
-    print("🔌 MongoDB connection closed")
+    print("[INFO] MongoDB connection closed")
 
 def get_database():
     """Get database instance"""

@@ -40,20 +40,7 @@ const HomePage = ({ isDarkMode }) => {
       color: "bg-gray-600 hover:bg-gray-700",
       icon: "📅"
     },
-    {
-      title: "Avatar Generator",
-      description: "Creates 3D pro-avatar for checking fit and style",
-      path: "/avatar",
-      color: "bg-indigo-500 hover:bg-indigo-600",
-      icon: "🤖"
-    },
-    {
-      title: "Style Feed",
-      description: "Discover new styles and curated outfit ideas",
-      path: "/style-feed",
-      color: "bg-yellow-600 hover:bg-yellow-600",
-      icon: "🧥"
-    }
+
   ];
 
   return (
@@ -74,7 +61,7 @@ const HomePage = ({ isDarkMode }) => {
                 lineHeight: 1.1
               }}
             >
-              <span style={{ color: "#0ea5e9", borderBottom: "4px solid #0ea5e9", paddingBottom: 4 }}>Smart Virtual Wardrobe</span>
+              <span style={{ color: "#0ea5e9", borderBottom: "4px solid #0ea5e9", paddingBottom: 4 }}>try fit AI virtual dressing assistant</span>
             </Title>
             <Text
               style={{
@@ -169,7 +156,7 @@ const HomePage = ({ isDarkMode }) => {
                 letterSpacing: 0.5
               }}
             >
-              <span style={{ borderBottom: `3px solid #0ea5e9`, paddingBottom: 4 }}>Why Choose Smart Virtual Wardrobe?</span>
+              <span style={{ borderBottom: `3px solid #0ea5e9`, paddingBottom: 4 }}>Why Choose try fit AI virtual dressing assistant?</span>
             </Title>
             <Row gutter={[40, 40]}>
               <Col xs={24} md={8}>

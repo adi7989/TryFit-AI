@@ -25,7 +25,7 @@ MODEL_ID = "clothing-classifier-w73mm-ehldp/1"
 API_URL = "https://serverless.roboflow.com"
 API_KEY = os.getenv("ROBOFLOW_API_KEY")
 if not API_KEY:
-    raise ValueError("Missing ROBOFLOW_API_KEY in .env")
+    print("Warning: Missing ROBOFLOW_API_KEY in .env")
 
 def classify_and_save_image(image_path, model_id, api_url, api_key):
     client = InferenceHTTPClient(api_url=api_url, api_key=api_key)
@@ -59,24 +59,31 @@ async def classify_wardrobe_image(
             resource_type="image"
         )
         
-        # Save temporarily for classification
-        temp_file_path = f"/tmp/{file.filename}"
-        with open(temp_file_path, "wb") as buffer:
-            buffer.write(file_content)
-        
-        results = classify_and_save_image(temp_file_path, MODEL_ID, API_URL, API_KEY)
-        
-        # Clean up temporary file
-        os.remove(temp_file_path)
-        
-        # Convert confidence from 0-1 float to integer percent string
-        import re
         formatted_results = []
-        for c, v in results:
-            percent = int(round(float(v) * 100))
-            # Remove any trailing digits/percent from class name
-            class_name = re.sub(r"[\s\d.%]+$", "", c)
-            formatted_results.append({"class": class_name, "confidence": f"{percent}%"})
+        if API_KEY:
+            try:
+                import tempfile
+                with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file.filename or "")[1] or ".jpg") as tmp:
+                    tmp.write(file_content)
+                    tmp_name = tmp.name
+                
+                results = classify_and_save_image(tmp_name, MODEL_ID, API_URL, API_KEY)
+                try:
+                    os.remove(tmp_name)
+                except Exception:
+                    pass
+
+                import re
+                for c, v in results:
+                    percent = int(round(float(v) * 100))
+                    class_name = re.sub(r"[\s\d.%]+$", "", c)
+                    formatted_results.append({"class": class_name, "confidence": f"{percent}%"})
+            except Exception as e:
+                print(f"Roboflow classification error: {e}")
+        else:
+            print("Roboflow API key not configured, skipping AI classification.")
+        
+
         
         return JSONResponse({
             "results": formatted_results,

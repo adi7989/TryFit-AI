@@ -88,7 +88,7 @@ const HelpPage = ({ isDarkMode }) => {
                 marginBottom: 32
               }}
             >
-              Find answers, tips, and get the support you need for your Smart Virtual Wardrobe experience.
+              Find answers, tips, and get the support you need for your try fit AI virtual dressing assistant experience.
             </Text>
           </div>
 
